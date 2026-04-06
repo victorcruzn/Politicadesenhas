@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Políticas de Senha</title>
+
+<style>
+body { font-family: Arial; background:#eef1f5; margin:0; }
+
+.header {
+  background:#f59e0b;
+  color:white;
+  padding:20px;
+  text-align:center;
+}
+
+.container {
+  max-width:900px;
+  margin:30px auto;
+  padding:20px;
+}
+
+.card {
+  background:white;
+  margin-bottom:15px;
+  border-radius:10px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.08);
+}
+
+.title {
+  padding:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.content {
+  display:none;
+  padding:15px;
+  border-top:1px solid #eee;
+}
+
+input {
+  width:100%;
+  padding:10px;
+  border-radius:6px;
+  border:1px solid #ccc;
+  margin-top:10px;
+}
+
+.strength { margin-top:10px; font-weight:bold; }
+
+.checklist li { list-style:none; margin-top:5px; }
+
+.ok { color:green; }
+.fail { color:red; }
+
+.score-box {
+  margin-top:10px;
+  padding:10px;
+  border-radius:8px;
+  background:#f3f4f6;
+  font-weight:bold;
+}
+
+.quiz button {
+  margin-top:5px;
+  width:100%;
+}
+
+button {
+  background:#f59e0b;
+  color:white;
+  border:none;
+  padding:8px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+button.support { background:#ef4444; }
+
+.result { margin-top:10px; font-weight:bold; }
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>🔑 Políticas de Senha</h2>
+</div>
+
+<div class="container">
+
+<!-- TESTE -->
+<div class="card">
+  <div class="title" onclick="toggle(this)">🧪 Teste sua senha</div>
+  <div class="content" onclick="event.stopPropagation()">
+
+    <input type="password" id="password" placeholder="Digite uma senha..." onkeyup="checkPassword()">
+
+    <div class="strength" id="strength"></div>
+
+    <ul class="checklist">
+      <li id="len">❌ Mínimo 8 caracteres</li>
+      <li id="upper">❌ Letra maiúscula</li>
+      <li id="lower">❌ Letra minúscula</li>
+      <li id="num">❌ Número</li>
+      <li id="special">❌ Caractere especial</li>
+    </ul>
+
+    <p id="crackTime"></p>
+
+    <div class="score-box" id="scoreBox">
+      Pontuação: 0 | Nível: -
+    </div>
+
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="card">
+  <div class="title" onclick="toggle(this)">🧠 Quiz rápido</div>
+  <div class="content" onclick="event.stopPropagation()">
+
+    <p>Qual senha é mais segura?</p>
+
+    <button onclick="quiz(false)">123456</button>
+    <button onclick="quiz(false)">empresa2024</button>
+    <button onclick="quiz(true)">Pmd@2024#TI</button>
+
+    <div id="quizResult" class="result"></div>
+
+  </div>
+</div>
+
+<!-- DICAS -->
+<div class="card">
+  <div class="title" onclick="toggle(this)">💡 Dicas rápidas</div>
+  <div class="content" onclick="event.stopPropagation()">
+    <ul>
+      <li>Nunca compartilhe sua senha</li>
+      <li>Não envie por WhatsApp ou e-mail</li>
+      <li>Evite reutilizar senha</li>
+    </ul>
+  </div>
+</div>
+
+<!-- CENÁRIOS -->
+<div class="card">
+  <div class="title" onclick="toggle(this)">⚠️ Situações comuns</div>
+  <div class="content" onclick="event.stopPropagation()">
+    <ul>
+      <li>E-mail pedindo senha → NÃO informe</li>
+      <li>Colega pediu login → NÃO compartilhe</li>
+      <li>Senha vazou → Troque imediatamente</li>
+    </ul>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="card">
+  <div class="title" onclick="toggle(this)">✅ Checklist final</div>
+  <div class="content" onclick="event.stopPropagation()">
+    <ul>
+      <li>✔ Senha forte</li>
+      <li>✔ Não reutilizada</li>
+      <li>✔ Não compartilhada</li>
+    </ul>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="card">
+  <div class="title" onclick="toggle(this)">❗ Precisa redefinir?</div>
+  <div class="content" onclick="event.stopPropagation()">
+    <button class="support" onclick="window.open('https://pmdbr.atlassian.net/servicedesk/customer/portal/35')">
+      Redefinir senha
+    </button>
+  </div>
+</div>
+
+</div>
+
+<script>
+
+let quizPoints = 0;
+
+function toggle(el){
+  const content = el.nextElementSibling;
+  content.style.display = content.style.display === "block" ? "none" : "block";
+}
+
+function checkPassword(){
+  const p = document.getElementById("password").value;
+
+  let score = 0;
+
+  const rules = {
+    len: p.length >= 8,
+    upper: /[A-Z]/.test(p),
+    lower: /[a-z]/.test(p),
+    num: /[0-9]/.test(p),
+    special: /[^A-Za-z0-9]/.test(p)
+  };
+
+  for(let key in rules){
+    const el = document.getElementById(key);
+    const text = el.innerText.substring(2);
+
+    if(rules[key]){
+      el.innerHTML = "✔ " + text;
+      el.className = "ok";
+      score++;
+    } else {
+      el.innerHTML = "❌ " + text;
+      el.className = "fail";
+    }
+  }
+
+  const strength = document.getElementById("strength");
+
+  if(score <= 2) strength.innerText = "🔴 Senha fraca";
+  else if(score <= 4) strength.innerText = "🟡 Senha média";
+  else strength.innerText = "🟢 Senha forte";
+
+  estimateCrackTime(score);
+  updateScore(score);
+}
+
+function estimateCrackTime(score){
+  const el = document.getElementById("crackTime");
+
+  if(score <= 2){
+    el.innerText = "⚠️ Pode ser quebrada em segundos";
+  } else if(score <= 4){
+    el.innerText = "🟡 Pode levar horas ou dias";
+  } else {
+    el.innerText = "🟢 Pode levar anos para ser quebrada";
+  }
+}
+
+function quiz(correct){
+  const result = document.getElementById("quizResult");
+
+  if(correct){
+    result.innerText = "✔ Correto!";
+    result.style.color = "green";
+    quizPoints = 5;
+  } else {
+    result.innerText = "❌ Errado";
+    result.style.color = "red";
+    quizPoints = 0;
+  }
+
+  updateScore(null);
+}
+
+function updateScore(passwordScore){
+  const box = document.getElementById("scoreBox");
+
+  let total = (passwordScore || 0) * 2 + quizPoints;
+
+  let level = "";
+
+  if(total <= 4) level = "🔴 Inseguro";
+  else if(total <= 8) level = "🟡 Intermediário";
+  else if(total <= 12) level = "🟢 Seguro";
+  else level = "🟣 Avançado";
+
+  box.innerText = `Pontuação: ${total} | Nível: ${level}`;
+}
+
+</script>
+
+</body>
+</html>
